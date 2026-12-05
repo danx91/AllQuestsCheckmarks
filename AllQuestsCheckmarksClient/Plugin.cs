@@ -45,6 +45,9 @@ namespace AllQuestsCheckmarks
             new QuestItemViewPanelPatch().Enable();
             new ItemSpecificationPanelPatch().Enable();
             new UpdateApplicationLanguagePatch().Enable();
+            new InventoryAddPatch().Enable();
+            new InventoryRemovePatch().Enable();
+            new InventoryRefreshPatch().Enable();
 
             LogSource.LogInfo($"AllQuestCheckmarks by ZGFueDkx version {Info.Metadata.Version} started");
         }

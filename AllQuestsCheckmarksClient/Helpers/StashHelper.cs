@@ -5,6 +5,7 @@ using EFT.InventoryLogic;
 using SPT.Reflection.Utils;
 using System.Collections.Generic;
 using System.Linq;
+using UnityEngine;
 using ZGFueDkx.ZGCLib.helpers;
 
 namespace AllQuestsCheckmarks.Helpers
@@ -19,6 +20,14 @@ namespace AllQuestsCheckmarks.Helpers
         ];
 
         private static readonly Dictionary<MongoID, ItemsCount> _itemsCache = [];
+
+        // Out of raid every item view asks for its count, so showing a grid of 200 items used to walk the
+        // whole inventory 200 times in one frame. Every item type is now counted in one walk, and that table
+        // answers the rest of the frame unless the inventory changes first (see InventoryChangePatches).
+        private static readonly Dictionary<MongoID, ItemsCount> _stashCounts = [];
+        private static Inventory? _stashCountsInventory;
+        private static int _stashCountsFrame = -1;
+        private static bool _stashCountsDirty = true;
 
         public class ItemsCount
         {
@@ -50,7 +59,7 @@ namespace AllQuestsCheckmarks.Helpers
             }
             else
             {
-                items = profile.Inventory.GetPlayerItems().Where(i => i.TemplateId == itemId);
+                return GetStashCount(profile.Inventory, itemId);
             }
 
             foreach (Item item in items)
@@ -81,37 +90,60 @@ namespace AllQuestsCheckmarks.Helpers
                 itemsToCache = itemsToCache.Concat(stashItems);
             }
 
-            foreach (Item item in itemsToCache)
+            CountItems(itemsToCache, _itemsCache);
+
+            Plugin.LogSource?.LogInfo($"Items cache built. Total items in cache: {_itemsCache.Count}");
+        }
+
+        public static void MarkInventoryChanged()
+        {
+            _stashCountsDirty = true;
+        }
+
+        private static ItemsCount GetStashCount(Inventory inventory, MongoID itemId)
+        {
+            int frame = Time.frameCount;
+
+            if (_stashCountsDirty || frame != _stashCountsFrame || inventory != _stashCountsInventory)
             {
-                if (_itemsCache.TryGetValue(item.TemplateId, out ItemsCount itemsCount))
+                _stashCounts.Clear();
+                CountItems(inventory.GetPlayerItems(), _stashCounts);
+
+                _stashCountsInventory = inventory;
+                _stashCountsFrame = frame;
+                _stashCountsDirty = false;
+            }
+
+            ItemsCount itemsCount = new();
+
+            if (_stashCounts.TryGetValue(itemId, out ItemsCount counted))
+            {
+                itemsCount.Fir = counted.Fir;
+                itemsCount.NonFir = counted.NonFir;
+            }
+
+            return itemsCount;
+        }
+
+        private static void CountItems(IEnumerable<Item> items, Dictionary<MongoID, ItemsCount> counts)
+        {
+            foreach (Item item in items)
+            {
+                if (!counts.TryGetValue(item.TemplateId, out ItemsCount count))
                 {
-                    if (item.MarkedAsSpawnedInSession)
-                    {
-                        itemsCount.Fir += item.StackObjectsCount;
-                    }
-                    else
-                    {
-                        itemsCount.NonFir += item.StackObjectsCount;
-                    }
+                    count = new();
+                    counts.Add(item.TemplateId, count);
+                }
+
+                if (item.MarkedAsSpawnedInSession)
+                {
+                    count.Fir += item.StackObjectsCount;
                 }
                 else
                 {
-                    ItemsCount count = new();
-
-                    if (item.MarkedAsSpawnedInSession)
-                    {
-                        count.Fir = item.StackObjectsCount;
-                    }
-                    else
-                    {
-                        count.NonFir = item.StackObjectsCount;
-                    }
-
-                    _itemsCache.Add(item.TemplateId, count);
+                    count.NonFir += item.StackObjectsCount;
                 }
             }
-
-            Plugin.LogSource?.LogInfo($"Items cache built. Total items in cache: {_itemsCache.Count}");
         }
     }
 }

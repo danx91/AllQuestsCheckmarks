@@ -9,7 +9,7 @@ using System.Reflection;
 namespace AllQuestsCheckmarks
 {
     [
-        BepInPlugin("com.zgfuedkx.allquestscheckmarks", "ZGFueDkx-AllQuestsCheckmarks", "1.4.0"),
+        BepInPlugin("com.zgfuedkx.allquestscheckmarks", "ZGFueDkx-AllQuestsCheckmarks", "1.4.2"),
         BepInDependency("com.SPT.core", "4.1.0"),
         BepInDependency("com.fika.core", BepInDependency.DependencyFlags.SoftDependency),
     ]

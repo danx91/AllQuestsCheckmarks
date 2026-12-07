@@ -3,7 +3,6 @@ using AllQuestsCheckmarks.Patches;
 using BepInEx;
 using BepInEx.Bootstrap;
 using BepInEx.Logging;
-using System.IO;
 using System.Reflection;
 
 namespace AllQuestsCheckmarks

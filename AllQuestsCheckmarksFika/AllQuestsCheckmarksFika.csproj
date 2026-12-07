@@ -2,6 +2,7 @@
 
   <PropertyGroup>
     <TargetFramework>netstandard2.1</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <RootNamespace>AllQuestsCheckmarks.Fika</RootNamespace>
     <Title>All Quests Checkmarks Fika</Title>

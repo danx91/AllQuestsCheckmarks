@@ -1,7 +1,4 @@
-﻿using System;
-using System.Linq;
-
-namespace AllQuestsCheckmarks.Helpers
+﻿namespace AllQuestsCheckmarks.Helpers
 {
     internal static class AQCUtils
     {

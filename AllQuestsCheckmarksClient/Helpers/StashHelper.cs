@@ -3,8 +3,6 @@ using EFT;
 using EFT.Hideout;
 using EFT.InventoryLogic;
 using SPT.Reflection.Utils;
-using System.Collections.Generic;
-using System.Linq;
 using UnityEngine;
 using ZGFueDkx.ZGCLib.helpers;
 

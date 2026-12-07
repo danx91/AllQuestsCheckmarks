@@ -3,7 +3,6 @@ using Fika.Core.Main.Components;
 using Fika.Core.Main.Players;
 using Fika.Core.Modding;
 using Fika.Core.Modding.Events;
-using System.Collections.Generic;
 
 namespace AllQuestsCheckmarks.Fika.Helpers
 {

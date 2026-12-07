@@ -7,7 +7,6 @@ using EFT.UI.DragAndDrop;
 using HarmonyLib;
 using JetBrains.Annotations;
 using SPT.Reflection.Patching;
-using System.Collections.Generic;
 using System.Reflection;
 using TMPro;
 using UnityEngine;
